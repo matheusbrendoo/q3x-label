@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q3X Label — Underground Electronic Music</title>
+  <meta name="description" content="Q3X Label. Underground electronic music from Brazil. Representing the scene." />
+  <meta property="og:title" content="Q3X Label" />
+  <meta property="og:description" content="Underground electronic music from Brazil." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --black:     #000000;
+      --white:     #ffffff;
+      --off-white: #e8e8e2;
+      --gray-dim:  #2a2a2a;
+      --gray-mid:  #666666;
+      --gray-light:#aaaaaa;
+      --accent:    #c8f542;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono:    'DM Mono', monospace;
+      --nav-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--off-white);
+      font-family: var(--font-mono);
+      font-weight: 300;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ─── CURSOR ─── */
+    #cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .15s, height .15s;
+      mix-blend-mode: difference;
+    }
+    #cursor.big { width: 22px; height: 22px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      z-index: 200;
+      transition: background .3s, border-color .3s;
+    }
+    nav.scrolled {
+      background: rgba(0,0,0,0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--gray-dim);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 26px;
+      letter-spacing: .08em;
+      color: var(--white);
+    }
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gray-light);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── SECTION WRAPPER ─── */
+    .section-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 120px 48px;
+    }
+
+    section { border-bottom: 1px solid var(--gray-dim); }
+
+    .section-tag {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 10px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 56px;
+    }
+    .section-tag::before {
+      content: '';
+      width: 28px; height: 1px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ─── REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .9s cubic-bezier(.16,1,.3,1),
+                  transform .9s cubic-bezier(.16,1,.3,1);
+    }
+    .reveal.on { opacity: 1; transform: none; }
+
+    /* ════════════════════════════════
+       HERO
+    ════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--gray-dim);
+      padding: 0 48px 64px;
+    }
+
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(0deg,   transparent, transparent 79px, rgba(255,255,255,.022) 79px, rgba(255,255,255,.022) 80px),
+        repeating-linear-gradient(90deg,  transparent, transparent 79px, rgba(255,255,255,.016) 79px, rgba(255,255,255,.016) 80px);
+      pointer-events: none;
+    }
+
+    .hero-ticker {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      transform: translateY(-50%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 20s linear infinite;
+    }
+    .ticker-word {
+      font-family: var(--font-display);
+      font-size: clamp(130px, 19vw, 240px);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.05);
+      padding-right: 80px;
+      user-select: none;
+      line-height: 1;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      font-size: 10px;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(80px, 13vw, 172px);
+      line-height: .88;
+      letter-spacing: -.01em;
+      color: var(--white);
+    }
+    .hero-title span { color: var(--accent); }
+
+    .hero-bottom {
+      position: relative; z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 48px;
+    }
+    .hero-sub {
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+    }
+    .hero-scroll {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-size: 9px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+    }
+    .hero-scroll::after {
+      content: '';
+      width: 1px; height: 54px;
+      background: linear-gradient(to bottom, var(--gray-mid), transparent);
+    }
+
+    /* ════════════════════════════════
+       MANIFESTO
+    ════════════════════════════════ */
+    #manifesto .section-inner {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .manifesto-left {}
+
+    .manifesto-bignum {
+      font-family: var(--font-display);
+      font-size: clamp(100px, 14vw, 180px);
+      color: transparent;
+      -webkit-text-stroke: 1px var(--gray-dim);
+      line-height: .85;
+      letter-spacing: -.02em;
+      user-select: none;
+    }
+
+    .manifesto-right {}
+
+    .manifesto-headline {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5.5vw, 72px);
+      line-height: .92;
+      letter-spacing: -.01em;
+      color: var(--white);
+      margin-bottom: 40px;
+    }
+
+    .manifesto-body {
+      font-size: 14px;
+      color: var(--gray-light);
+      line-height: 2.1;
+      max-width: 580px;
+    }
+    .manifesto-body p { margin-bottom: 24px; }
+    .manifesto-body strong { color: var(--white); font-weight: 500; }
+
+    .manifesto-quote {
+      margin-top: 48px;
+      padding-left: 28px;
+      border-left: 2px solid var(--accent);
+      font-size: 16px;
+      font-style: italic;
+      color: var(--off-white);
+      line-height: 1.8;
+    }
+
+    /* ════════════════════════════════
+       ARTISTS
+    ════════════════════════════════ */
+    #artists .section-inner { padding-bottom: 0; }
+
+    .artist-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--gray-dim);
+      overflow: hidden;
+      transition: border-color .35s;
+    }
+    .artist-card:hover { border-color: rgba(200,245,66,.4); }
+
+    .artist-visual {
+      aspect-ratio: 1;
+      background: #070707;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .artist-glyph {
+      font-family: var(--font-display);
+      font-size: 220px;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,245,66,.12);
+      line-height: 1;
+      transition: -webkit-text-stroke-color .4s;
+      user-select: none;
+    }
+    .artist-card:hover .artist-glyph {
+      -webkit-text-stroke-color: rgba(200,245,66,.38);
+    }
+    .artist-scanlines {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,.2) 3px, rgba(0,0,0,.2) 4px);
+      pointer-events: none;
+    }
+
+    .artist-info {
+      padding: 56px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #030303;
+    }
+    .artist-index {
+      font-size: 10px;
+      letter-spacing: .3em;
+      color: var(--gray-mid);
+      margin-bottom: 24px;
+    }
+    .artist-name {
+      font-family: var(--font-display);
+      font-size: clamp(60px, 7vw, 100px);
+      letter-spacing: -.01em;
+      line-height: .88;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .artist-genre {
+      font-size: 10px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .artist-bio {
+      font-size: 13px;
+      color: var(--gray-light);
+      line-height: 1.9;
+      font-style: italic;
+      margin-bottom: 40px;
+      max-width: 340px;
+    }
+    .artist-links { display: flex; flex-direction: column; }
+    .artist-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-top: 1px solid var(--gray-dim);
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+      transition: color .2s;
+    }
+    .artist-link:last-child { border-bottom: 1px solid var(--gray-dim); }
+    .artist-link:hover { color: var(--accent); }
+    .artist-link::after { content: '↗'; font-size: 13px; }
+
+    /* ════════════════════════════════
+       ARCHIVE
+    ════════════════════════════════ */
+    #archive .section-inner {}
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--gray-dim);
+      border: 1px solid var(--gray-dim);
+    }
+
+    .archive-item {
+      background: var(--black);
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .archive-item.featured {
+      grid-column: 1 / -1;
+    }
+
+    .archive-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .archive-index {
+      font-size: 10px;
+      letter-spacing: .3em;
+      color: var(--gray-mid);
+    }
+    .archive-platform {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 4px 10px;
+      border: 1px solid rgba(200,245,66,.3);
+    }
+    .archive-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: .02em;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .embed-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .embed-wrap.yt {
+      padding-bottom: 56.25%;
+      height: 0;
+    }
+    .embed-wrap.yt iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .embed-wrap.sc iframe {
+      width: 100%;
+      height: 120px;
+      border: none;
+    }
+
+    /* ════════════════════════════════
+       SIGNAL (EDITORIAL)
+    ════════════════════════════════ */
+    #signal .section-inner {}
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--gray-dim);
+      border: 1px solid var(--gray-dim);
+    }
+
+    .signal-card {
+      background: var(--black);
+      padding: 48px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .signal-card.featured {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+      padding: 56px 52px;
+    }
+
+    .signal-eyebrow {
+      font-size: 9px;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .signal-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: .92;
+      letter-spacing: -.01em;
+      color: var(--white);
+      margin-bottom: 28px;
+    }
+
+    .signal-body {
+      font-size: 13px;
+      color: var(--gray-light);
+      line-height: 2;
+    }
+    .signal-body p { margin-bottom: 18px; }
+    .signal-body p:last-child { margin-bottom: 0; }
+    .signal-body strong { color: var(--off-white); font-weight: 500; }
+
+    .signal-footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--gray-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .signal-date {
+      font-size: 10px;
+      letter-spacing: .2em;
+      color: var(--gray-mid);
+    }
+    .signal-read-more {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* ════════════════════════════════
+       STORE CTA
+    ════════════════════════════════ */
+    #store {
+      background: var(--black);
+    }
+    #store .section-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      flex-wrap: wrap;
+      padding-top: 100px;
+      padding-bottom: 100px;
+    }
+
+    .store-headline {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 9vw, 120px);
+      line-height: .88;
+      color: var(--white);
+      letter-spacing: -.01em;
+    }
+    .store-headline em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .store-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 38px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      cursor: crosshair;
+      transition: all .2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--black);
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--white); }
+
+    .btn-ghost {
+      border: 1px solid var(--gray-dim);
+      color: var(--gray-light);
+    }
+    .btn-ghost:hover {
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .store-note {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+      font-style: italic;
+    }
+
+    /* ════════════════════════════════
+       FOOTER
+    ════════════════════════════════ */
+    footer {
+      padding: 64px 48px 40px;
+      max-width: 100%;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--gray-dim);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-logo-block .footer-logo {
+      font-family: var(--font-display);
+      font-size: 52px;
+      color: var(--white);
+      line-height: 1;
+    }
+    .footer-tagline {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+      margin-top: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .footer-links a {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gray-mid);
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--gray-dim);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; }
+      .nav-links { gap: 24px; }
+      #hero { padding: 0 24px 48px; }
+      .section-inner { padding: 80px 24px; }
+
+      #manifesto .section-inner { grid-template-columns: 1fr; gap: 40px; }
+      .manifesto-bignum { font-size: 100px; }
+
+      .artist-card { grid-template-columns: 1fr; }
+      .artist-visual { aspect-ratio: 16/9; }
+      .artist-glyph { font-size: 100px; }
+      .artist-info { padding: 40px 28px; }
+
+      .archive-grid { grid-template-columns: 1fr; }
+      .archive-item.featured { grid-column: auto; }
+
+      .signal-grid { grid-template-columns: 1fr; }
+      .signal-card.featured { grid-template-columns: 1fr; }
+
+      #store .section-inner { flex-direction: column; align-items: flex-start; }
+      .store-right { align-items: flex-start; }
+
+      footer { padding: 48px 24px 32px; }
+      .footer-top { flex-direction: column; align-items: flex-start; }
+      .footer-links { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+
+  <!-- ═══ NAV ═══ -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">Q3X</a>
+    <ul class="nav-links">
+      <li><a href="#manifesto">Manifesto</a></li>
+      <li><a href="#artists">Artists</a></li>
+      <li><a href="#archive">Archive</a></li>
+      <li><a href="#signal">Signal</a></li>
+      <li><a href="https://www.q3x.com.br" target="_blank">Store</a></li>
+    </ul>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section id="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-word">Q3X</span>
+        <span class="ticker-word">LABEL</span>
+        <span class="ticker-word">Q3X</span>
+        <span class="ticker-word">LABEL</span>
+        <span class="ticker-word">Q3X</span>
+        <span class="ticker-word">LABEL</span>
+        <span class="ticker-word">Q3X</span>
+        <span class="ticker-word">LABEL</span>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Est. 2025 — Brazil</p>
+      <h1 class="hero-title">Q3X<br><span>Label</span></h1>
+    </div>
+
+    <div class="hero-bottom">
+      <p class="hero-sub">Underground Electronic Music</p>
+      <div class="hero-scroll" aria-hidden="true">scroll</div>
+    </div>
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <section id="manifesto">
+    <div class="section-inner">
+      <div class="manifesto-left reveal">
+        <div class="manifesto-bignum" aria-hidden="true">01</div>
+      </div>
+      <div class="manifesto-right">
+        <div class="section-tag">Manifesto</div>
+        <h2 class="manifesto-headline reveal">
+          Born From<br>The Ground<br>Up.
+        </h2>
+        <div class="manifesto-body reveal">
+          <p>
+            <strong>Q3X started as a clothing brand.</strong> Street fashion rooted in the culture that moves at night — in warehouses, basements, and sweat-soaked dancefloors. From the beginning, the clothes were never just clothes. They were a signal. A frequency.
+          </p>
+          <p>
+            But a signal needs a source. Brazil has one of the most visceral underground electronic scenes in the world — and it doesn't get the stage it deserves. Not on playlists. Not on lineups. Not on labels.
+          </p>
+          <p>
+            <strong>Q3X Label exists to change that.</strong> We are not chasing trends. We are not building a brand for the algorithm. We are here to amplify the artists and sounds that are already happening in the dark — and bring them to the light on their own terms.
+          </p>
+          <p>
+            Representation in the underground is not just about who plays. It's about who owns the platform. This is ours.
+          </p>
+        </div>
+        <blockquote class="manifesto-quote reveal">
+          "We wear the sound. We release the culture."
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ARTISTS ═══ -->
+  <section id="artists">
+    <div class="section-inner">
+      <div class="section-tag">Artists</div>
+      <div class="artist-card reveal">
+        <div class="artist-visual">
+          <div class="artist-glyph" aria-hidden="true">π</div>
+          <div class="artist-scanlines"></div>
+        </div>
+        <div class="artist-info">
+          <div>
+            <p class="artist-index">Artist — 001</p>
+            <h2 class="artist-name">Pi</h2>
+            <p class="artist-genre">House &amp; Stuff — Underground</p>
+            <p class="artist-bio">
+              Groove that comes from the ground up.<br>
+              Pi builds sets from what's left after the party ends — textures, silence, and weight. Underground house that doesn't ask for permission. Every pick is a statement. Every transition, a philosophy.
+            </p>
+          </div>
+          <div class="artist-links">
+            <a href="https://freakypi.com" target="_blank" class="artist-link">Website</a>
+            <a href="https://soundcloud.com/freakeepi" target="_blank" class="artist-link">SoundCloud</a>
+            <a href="https://open.spotify.com/artist/freakeepi" target="_blank" class="artist-link">Spotify</a>
+            <a href="https://www.youtube.com/@pithedj" target="_blank" class="artist-link">YouTube</a>
+            <a href="https://www.instagram.com/pietroreame/" target="_blank" class="artist-link">Instagram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ARCHIVE ═══ -->
+  <section id="archive">
+    <div class="section-inner">
+      <div class="section-tag">Archive</div>
+      <div class="archive-grid">
+
+        <!-- Featured: YouTube set -->
+        <div class="archive-item featured reveal">
+          <div class="archive-meta">
+            <span class="archive-index">Set — 001</span>
+            <span class="archive-platform">YouTube</span>
+          </div>
+          <div class="archive-title">Pi — Set 001</div>
+          <div class="embed-wrap yt">
+            <iframe
+              src="https://www.youtube.com/embed/QTPizeOK-JY?rel=0&modestbranding=1&color=white"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              title="Pi — Set 001">
+            </iframe>
+          </div>
+        </div>
+
+        <!-- SoundCloud 1 -->
+        <div class="archive-item reveal">
+          <div class="archive-meta">
+            <span class="archive-index">Mix — 002</span>
+            <span class="archive-platform">SoundCloud</span>
+          </div>
+          <div class="archive-title">M-Shake</div>
+          <div class="embed-wrap sc">
+            <iframe
+              src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/freakeepi/m-shake&color=%23c8f542&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false"
+              allow="autoplay"
+              title="Pi — M-Shake">
+            </iframe>
+          </div>
+        </div>
+
+        <!-- SoundCloud 2 -->
+        <div class="archive-item reveal">
+          <div class="archive-meta">
+            <span class="archive-index">Mix — 003</span>
+            <span class="archive-platform">SoundCloud</span>
+          </div>
+          <div class="archive-title">Pumpin Pumpin</div>
+          <div class="embed-wrap sc">
+            <iframe
+              src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/freakeepi/pumpinpumpin&color=%23c8f542&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false"
+              allow="autoplay"
+              title="Pi — Pumpin Pumpin">
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SIGNAL ═══ -->
+  <section id="signal">
+    <div class="section-inner">
+      <div class="section-tag">Signal — Editorial</div>
+      <div class="signal-grid">
+
+        <div class="signal-card featured reveal">
+          <div class="signal-left">
+            <p class="signal-eyebrow">Issue 001 — Culture</p>
+            <h3 class="signal-title">
+              The Clothes<br>Were Always<br>The Flyer.
+            </h3>
+            <div class="signal-footer">
+              <span class="signal-date">2025</span>
+              <span class="signal-read-more">Q3X Editorial</span>
+            </div>
+          </div>
+          <div class="signal-body">
+            <p>
+              Before there were playlists, there were looks. Before Spotify wrapped your year in data, a jacket in the crowd told you everything you needed to know about who was in the room — and what was about to happen on the dancefloor.
+            </p>
+            <p>
+              <strong>Street fashion and electronic music have always been the same conversation.</strong> They emerged from the same margins, the same cities, the same refusal to wait for permission. Rave culture didn't just have a sound — it had a silhouette. Baggy, dark, functional. Built for movement. Built for the night.
+            </p>
+            <p>
+              In Brazil, that connection runs even deeper. São Paulo's underground scene didn't just borrow the aesthetic — it built its own. Local labels on hoodies. Crews identified by fonts. The way you dressed was a membership card to something that didn't have a name yet.
+            </p>
+            <p>
+              <strong>Q3X started as that card.</strong> A piece of clothing that said: I know what time it is. I know what room I belong in. And when the music follows the fabric — when the label follows the brand — it's not a pivot. It's the same signal, finally reaching full frequency.
+            </p>
+            <p>
+              The clothes were always the flyer. Now the flyer has a lineup.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STORE CTA ═══ -->
+  <section id="store">
+    <div class="section-inner">
+      <h2 class="store-headline reveal">
+        Wear<br>the <em>sound.</em>
+      </h2>
+      <div class="store-right reveal">
+        <a href="https://www.q3x.com.br" target="_blank" class="btn btn-primary">
+          Q3X Store ↗
+        </a>
+        <a href="mailto:contato@q3x.com.br" class="btn btn-ghost">
+          Booking
+        </a>
+        <p class="store-note">The shirt is the flyer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-logo-block">
+        <div class="footer-logo">Q3X</div>
+        <p class="footer-tagline">Label — Store — Underground — Brazil</p>
+      </div>
+      <div class="footer-links">
+        <a href="#manifesto">Manifesto</a>
+        <a href="#artists">Artists</a>
+        <a href="#archive">Archive</a>
+        <a href="#signal">Signal</a>
+        <a href="https://www.q3x.com.br" target="_blank">Store</a>
+        <a href="mailto:contato@q3x.com.br">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Q3X Label. All rights reserved.</span>
+      <span>Underground Electronic Music — Brazil</span>
+    </div>
+  </footer>
+
+  <script>
+    // Cursor
+    const cur = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX + 'px';
+      cur.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, .btn').forEach(el => {
+      el.addEventListener('mouseenter', () => cur.classList.add('big'));
+      el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+    });
+
+    // Nav scroll
+    const navEl = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      navEl.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('on');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(el => io.observe(el));
+  </script>
+
+</body>
+</html>
